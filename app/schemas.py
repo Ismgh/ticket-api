@@ -33,3 +33,8 @@ class TicketResponse(BaseModel):
     description: str = Field(..., description="The description of the ticket")
     status: TicketStatus = Field(..., description="The status of the ticket")
     created_at: datetime = Field(..., description="The date and time the ticket was created")
+
+class TicketUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=255)
+    description: str | None = Field(default=None, min_length=1, max_length=2000)
+    status: TicketStatus | None = None

@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app import crud
 from app.database import get_db
-from app.schemas import TicketCreate, TicketResponse
+from app.schemas import TicketCreate, TicketResponse, TicketUpdate
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
 
@@ -40,3 +40,12 @@ def list_tickets(skip: int = 0, limit: int = 100, db: Session = Depends(get_db))
 )
 def get_ticket(ticket_id: int, db: Session = Depends(get_db)):
     return _get_ticket_or_404(ticket_id, db)
+
+@router.put(
+    "/{ticket_id}",
+    response_model=TicketResponse,
+    summary="Update a ticket (full or partial fields)",
+)
+def update_ticket(ticket_id: int, payload: TicketUpdate, db: Session = Depends(get_db)):
+    ticket = _get_ticket_or_404(ticket_id, db)
+    return crud.update_ticket(db, ticket, payload)

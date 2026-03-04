@@ -98,3 +98,57 @@ class TestGetTicket:
     def test_get_ticket_invalid_id_type(self, client):
         response = client.get("/tickets/not-an-int")
         assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+
+# PUT /tickets/{ticket_id}
+
+
+class TestUpdateTicket:
+    def test_update_title(self, client):
+        ticket = create_ticket(client).json()
+        response = client.put(
+            f"/tickets/{ticket['id']}",
+            json={"title": "Updated title"},
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["title"] == "Updated title"
+
+    def test_update_description(self, client):
+        ticket = create_ticket(client).json()
+        response = client.put(
+            f"/tickets/{ticket['id']}",
+            json={"description": "Updated description"},
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["description"] == "Updated description"
+
+    def test_update_status(self, client):
+        ticket = create_ticket(client).json()
+        response = client.put(
+            f"/tickets/{ticket['id']}",
+            json={"status": "stalled"},
+        )
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["status"] == "stalled"
+
+    def test_update_invalid_status(self, client):
+        ticket = create_ticket(client).json()
+        response = client.put(
+            f"/tickets/{ticket['id']}",
+            json={"status": "invalid_status"},
+        )
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+
+    def test_update_nonexistent_ticket(self, client):
+        response = client.put("/tickets/9999", json={"title": "Ghost"})
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+
+    def test_update_all_fields(self, client):
+        ticket = create_ticket(client).json()
+        response = client.put(
+            f"/tickets/{ticket['id']}",
+            json={"title": "New title", "description": "New desc", "status": "stalled"},
+        )
+        data = response.json()
+        assert data["title"] == "New title"
+        assert data["description"] == "New desc"
+        assert data["status"] == "stalled"
