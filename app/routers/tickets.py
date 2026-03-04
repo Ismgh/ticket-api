@@ -49,3 +49,17 @@ def get_ticket(ticket_id: int, db: Session = Depends(get_db)):
 def update_ticket(ticket_id: int, payload: TicketUpdate, db: Session = Depends(get_db)):
     ticket = _get_ticket_or_404(ticket_id, db)
     return crud.update_ticket(db, ticket, payload)
+
+@router.patch(
+    "/{ticket_id}/close",
+    response_model=TicketResponse,
+    summary="Close a ticket",
+)
+def close_ticket(ticket_id: int, db: Session = Depends(get_db)):
+    ticket = _get_ticket_or_404(ticket_id, db)
+    if ticket.status == "closed":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Ticket is already closed.",
+        )
+    return crud.close_ticket(db, ticket)

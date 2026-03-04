@@ -29,3 +29,9 @@ def update_ticket(db: Session, ticket: Ticket, payload: TicketUpdate) -> Ticket:
     db.commit()
     db.refresh(ticket)
     return ticket
+
+def close_ticket(db: Session, ticket: Ticket) -> Ticket:
+    ticket.status = TicketStatus.closed
+    db.commit()
+    db.refresh(ticket)
+    return ticket

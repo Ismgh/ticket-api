@@ -152,3 +152,29 @@ class TestUpdateTicket:
         assert data["title"] == "New title"
         assert data["description"] == "New desc"
         assert data["status"] == "stalled"
+
+# PATCH /tickets/{ticket_id}/close
+
+class TestCloseTicket:
+    def test_close_open_ticket(self, client):
+        ticket = create_ticket(client).json()
+        response = client.patch(f"/tickets/{ticket['id']}/close")
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["status"] == "closed"
+
+    def test_close_stalled_ticket(self, client):
+        ticket = create_ticket(client).json()
+        client.put(f"/tickets/{ticket['id']}", json={"status": "stalled"})
+        response = client.patch(f"/tickets/{ticket['id']}/close")
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["status"] == "closed"
+
+    def test_close_already_closed_ticket_returns_409(self, client):
+        ticket = create_ticket(client).json()
+        client.patch(f"/tickets/{ticket['id']}/close")
+        response = client.patch(f"/tickets/{ticket['id']}/close")
+        assert response.status_code == status.HTTP_409_CONFLICT
+
+    def test_close_nonexistent_ticket_returns_404(self, client):
+        response = client.patch("/tickets/9999/close")
+        assert response.status_code == status.HTTP_404_NOT_FOUND
