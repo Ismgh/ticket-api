@@ -1,6 +1,8 @@
-from pydantic import BaseModel, ConfigDict, Field
-from enum import Enum
 from datetime import datetime
+from enum import Enum
+
+from pydantic import BaseModel, ConfigDict, Field
+
 
 class TicketStatus(str, Enum):
     open = "open"
@@ -8,8 +10,20 @@ class TicketStatus(str, Enum):
     closed = "closed"
 
 class TicketCreate(BaseModel):
-    title: str = Field(..., min_length=4, max_length=255, description="The title of the ticket", example="Login page not working")
-    description: str = Field(..., min_length=4, max_length=2000, description="The description of the ticket", example=" Login page is not working as expected when user is not logged in")
+    title: str = Field(
+        ...,
+        min_length=4,
+        max_length=255,
+        description="The title of the ticket",
+        example="Login page not working"
+        )
+    description: str = Field(
+        ...,
+        min_length=4,
+        max_length=2000,
+        description="The description of the ticket",
+        example=" Login page is not working as expected when user is not logged in"
+        )
 
 class TicketResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

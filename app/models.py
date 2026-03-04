@@ -3,8 +3,9 @@ from datetime import datetime, timezone
 from sqlalchemy import DateTime, Enum, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.schemas import TicketStatus
 from app.database import Base
+from app.schemas import TicketStatus
+
 
 class Ticket(Base):
     __tablename__ = "tickets"

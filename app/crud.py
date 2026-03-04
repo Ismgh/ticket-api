@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.models import Ticket
 from app.schemas import TicketCreate, TicketStatus
 
+
 def create_ticket(db: Session, payload: TicketCreate) -> Ticket:
     ticket = Ticket(
         title=payload.title,
