@@ -52,3 +52,49 @@ class TestCreateTicket:
         first = create_ticket(client).json()
         second = create_ticket(client, {"title": "Second", "description": "desc"}).json()
         assert second["id"] == first["id"] + 1
+
+
+# GET /tickets/
+
+
+class TestListTickets:
+    def test_list_empty(self, client):
+        response = client.get("/tickets/")
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json() == []
+
+    def test_list_returns_all(self, client):
+        create_ticket(client)
+        create_ticket(client, {"title": "Second", "description": "desc"})
+        response = client.get("/tickets/")
+        assert response.status_code == status.HTTP_200_OK
+        assert len(response.json()) == 2
+
+    def test_list_pagination_skip(self, client):
+        for i in range(3):
+            create_ticket(client, {"title": f"Ticket {i}", "description": "desc"})
+        response = client.get("/tickets/?skip=2")
+        assert len(response.json()) == 1
+
+    def test_list_pagination_limit(self, client):
+        for i in range(5):
+            create_ticket(client, {"title": f"Ticket {i}", "description": "desc"})
+        response = client.get("/tickets/?limit=2")
+        assert len(response.json()) == 2
+
+# GET /tickets/{ticket_id}
+
+class TestGetTicket:
+    def test_get_existing_ticket(self, client):
+        created = create_ticket(client).json()
+        response = client.get(f"/tickets/{created['id']}")
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json()["id"] == created["id"]
+
+    def test_get_nonexistent_ticket_returns_404(self, client):
+        response = client.get("/tickets/9999")
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+
+    def test_get_ticket_invalid_id_type(self, client):
+        response = client.get("/tickets/not-an-int")
+        assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
